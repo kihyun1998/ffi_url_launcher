@@ -30,21 +30,34 @@ CHANGELOG as published surfaces, and the release procedure.
   dependency, and `dart compile exe` works (`CLAUDE.md` › Seams).
 - **Published state is read from the pub.dev API**, not remembered —
   [thegraph.md](../agents/thegraph.md).
+- **A release is a tag push.** Pushing `v<version>` runs
+  `.github/workflows/publish.yml`, which calls `dart-lang/setup-dart`'s reusable
+  publish workflow (`@v1`) in the GitHub environment `pub.dev`, with
+  `use-flutter: false`, so publishing installs no Flutter, as the gates do not.
+  pub.dev accepts it only because the package's Admin tab names this repository,
+  the tag pattern `v{{version}}` and that environment, and it accepts automated
+  publishing only from a tag push. So the tag goes on the commit to publish, and
+  a hand `pub publish` before the tag makes the tag's run fail on a version that
+  already exists. The workflow runs `pub publish --dry-run` before it publishes
+  (dart.dev's *Automated publishing* page, read 2026-12-10; the workflow's
+  source at `v1`).
 
 ## Code
 - `pubspec.yaml` — `version`, `platforms:`, `environment:`, `topics:`
 - `.pubignore`
 - `README.md`, `CHANGELOG.md`, `LICENSE`
+- `.github/workflows/publish.yml`
 
 ## Reference behaviour
 - `curl -s https://pub.dev/api/packages/ffi_url_launcher` — published state,
   binding.
+- dart.dev's *Automated publishing* page — summarized, binding.
 
 ## Cross-cutting invariants
 - [sdk-floor-runs-in-ci](sdk-floor-runs-in-ci.md)
 
 ## Blast radius
-- [Gates](gates.md) — the floor leg must name the same SDK; the dry run is not in CI.
+- [Gates](gates.md) — the floor leg must name the same SDK; the dry run is not in CI; it runs only in the publish workflow, on a release tag.
 - [Public API](public-api.md) — the README and the dartdoc on pub.dev describe this surface; a change to it is a CHANGELOG entry.
 - [URL shape check](url-shape-check.md) — the README's Security table is the caller's account of what is refused.
 - [Backend selection](backend-selection.md) — `platforms:` and the README's platform table must match the wired set.
